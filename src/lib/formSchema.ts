@@ -172,7 +172,7 @@ export const invoiceSchema = z
     trx_id: z.number().positive().nullable(),
     supplier_id: z.number().positive(),
     payment_method: z.enum(["BANK", "KAS"]),
-    supplier_account_id: z.number().positive(),
+    supplier_account_id: z.number().positive().nullable(),
     description: z.string().min(1),
     attachment: z.union([z.instanceof(File), z.null()]),
     status: z.string().min(1),
