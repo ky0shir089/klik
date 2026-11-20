@@ -72,8 +72,8 @@ const InvoiceDetailRow = memo(
         const pph = pphs.find((p) => p.id === currentPphId);
         const pphRate = pph?.rate ?? 0;
 
-        const pphAmount = (currentItemAmount * pphRate) / 100;
-        const ppnAmount = (currentItemAmount * currentPpnRate) / 100;
+        const pphAmount = Math.round((currentItemAmount * pphRate) / 100);
+        const ppnAmount = Math.round((currentItemAmount * currentPpnRate) / 100);
         const totalAmount = currentItemAmount + ppnAmount - pphAmount;
 
         if (type === "pph_id") {

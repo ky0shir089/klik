@@ -25,6 +25,7 @@ const Columns = ({ data, meta }: iAppProps) => {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Tgl Pengajuan</TableHead>
               <TableHead>Bidder</TableHead>
               <TableHead>Nama Cabang</TableHead>
               <TableHead>Nomor Paket</TableHead>
@@ -38,16 +39,26 @@ const Columns = ({ data, meta }: iAppProps) => {
             {data.length ? (
               data.map((item) => (
                 <TableRow key={item.id}>
+                  <TableCell>
+                    {`${item.updated_at.split("T")[0]}` +
+                      " " +
+                      item.updated_at.split("T")[1].split(".")[0]}
+                  </TableCell>
                   <TableCell>{item.nama_bidder}</TableCell>
                   <TableCell>{item.nama_cabang}</TableCell>
                   <TableCell>{item.nomor_paket}</TableCell>
-                  <TableCell className="text-right">{item.total_unit}</TableCell>
+                  <TableCell className="text-right">
+                    {item.total_unit}
+                  </TableCell>
                   <TableCell className="text-right">
                     {Number(item.total_harga_spp).toLocaleString("id-ID")}
                   </TableCell>
                   <TableCell>
                     <Link
-                      className={buttonVariants({ variant: "link", size: "sm" })}
+                      className={buttonVariants({
+                        variant: "link",
+                        size: "sm",
+                      })}
                       href={`/klik/list-spp/${item.id}`}
                     >
                       <Eye />

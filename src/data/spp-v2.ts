@@ -3,13 +3,21 @@
 import axiosInstance from "@/lib/axios";
 import { parseAxiosError } from "@/lib/parseAxiosError";
 
-export async function listSpp(page: number, rows: number, search?: string) {
+export type SppStatus = "1" | "2" | "3";
+
+export async function listSpp(
+  page: number,
+  rows: number,
+  search?: string,
+  status?: SppStatus
+) {
   try {
     const { data } = await axiosInstance.get(`/klik/v2/spp-v2`, {
       params: {
         page,
         rows,
         search,
+        ...(status && { id_mst_spp_status: status }),
       },
     });
     return data;
