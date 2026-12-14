@@ -10,7 +10,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   useTransition,
@@ -170,7 +170,7 @@ const InvoiceExternalForm = ({
     handleExpiredSession,
   ]);
 
-  const selectedUnitIds = form.watch("units");
+  const selectedUnitIds = useWatch({ control: form.control, name: "units" });
 
   const selectedUnitsData = useMemo(() => {
     if (!selectedUnitIds?.length) return [];

@@ -154,7 +154,7 @@ const InvoiceAction = ({ data, spp }: iAppProps) => {
         </Button>
       </CardContent>
 
-      {data.status === "APPROVE" ? (
+      {data.status === "APPROVE" && data.trx_id != 2 ? (
         <CardFooter className={cn("flex gap-2")}>
           <Button
             type="submit"

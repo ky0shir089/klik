@@ -36,14 +36,14 @@ export default function SppUnitTable({
 }: SppUnitTableProps) {
   const units = data?.units ?? [];
   const showDistribution = data?.flag_distribusi;
-  const showSelectCheckbox = data?.id_mst_status_spp === 1;
+  const isStatusNew = data?.id_mst_status_spp === 1;
 
   return (
     <div className="overflow-hidden border rounded-md">
       <Table>
         <TableHeader>
           <TableRow>
-            {showSelectCheckbox ? (
+            {isStatusNew ? (
               <TableHead>
                 <label
                   htmlFor="select-all-units"
@@ -74,7 +74,7 @@ export default function SppUnitTable({
             {showDistribution ? (
               <>
                 <TableHead className="text-right">Harga Distribusi</TableHead>
-                <TableHead className="text-right">Selisih</TableHead>{" "}
+                <TableHead className="text-right">Selisih</TableHead>
               </>
             ) : null}
             <TableHead>Payment Status</TableHead>
@@ -93,7 +93,7 @@ export default function SppUnitTable({
                     : undefined
                 }
               >
-                {showSelectCheckbox ? (
+                {isStatusNew ? (
                   <TableCell>
                     <Checkbox
                       aria-label={`Select unit ${item.police_number}`}
@@ -149,7 +149,7 @@ export default function SppUnitTable({
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={showSelectCheckbox ? 7 : 6}>Total</TableCell>
+            <TableCell colSpan={isStatusNew ? 7 : 6}>Total</TableCell>
             <TableCell className="text-right">
               {formatAmount(data?.sum_price)}
             </TableCell>
@@ -175,12 +175,14 @@ export default function SppUnitTable({
           </TableRow>
         </TableFooter>
       </Table>
-      <div
-        className="flex justify-end px-3 py-2 text-sm text-muted-foreground"
-        aria-live="polite"
-      >
-        {selectedUnitCount}/{units.length} units selected
-      </div>
+      {isStatusNew ? (
+        <div
+          className="flex justify-end px-3 py-2 text-sm text-muted-foreground"
+          aria-live="polite"
+        >
+          {selectedUnitCount}/{units.length} units selected
+        </div>
+      ) : null}
     </div>
   );
 }

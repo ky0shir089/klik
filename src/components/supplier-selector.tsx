@@ -40,66 +40,64 @@ export const SupplierSelector = ({
     [],
   );
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedName, setSelectedName] = useState("");
+  const [selectedSupplier, setSelectedSupplier] =
+    useState<supplierShowType | null>(null);
   const handleExpiredSession = useExpiredSessionRedirect();
 
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   useEffect(() => {
-    if (!value) {
-      setSelectedName("");
-      setSupplierOptions([]);
-      return;
-    }
+    if (value == null) return;
 
+    let active = true;
     async function fetchSelectedSupplier() {
       try {
         const result = await supplierShow(value!);
-        if (handleExpiredSession(result)) {
-          return;
-        }
+        if (!active || handleExpiredSession(result)) return;
 
         const { data } = result;
-        setSelectedName(data.name);
-        setSupplierOptions([data]);
+        setSelectedSupplier(data);
         onSelect(data);
       } catch (error) {
         console.error("Failed to fetch supplier:", error);
       }
     }
 
-    fetchSelectedSupplier();
+    void fetchSelectedSupplier();
+    return () => {
+      active = false;
+    };
   }, [value, onSelect, handleExpiredSession]);
 
   useEffect(() => {
-    if (!open) return;
-    if (debouncedSearchQuery.length < 3) {
-      setSupplierOptions((prev) =>
-        value ? prev.filter((s) => s.id === value) : [],
-      );
-      return;
-    }
+    if (!open || debouncedSearchQuery.length < 3) return;
+
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setIsLoading(true);
+    });
 
     async function fetchSuppliers() {
-      setIsLoading(true);
       try {
         const result = await supplierIndex(1, 10, debouncedSearchQuery);
-        if (handleExpiredSession(result)) {
-          return;
-        }
+        if (!active || handleExpiredSession(result)) return;
 
         const { data } = result;
         setSupplierOptions(data.data);
       } catch (error) {
+        if (!active) return;
         console.error("Failed to fetch suppliers:", error);
         setSupplierOptions([]);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     }
 
-    fetchSuppliers();
-  }, [debouncedSearchQuery, open, value, handleExpiredSession]);
+    void fetchSuppliers();
+    return () => {
+      active = false;
+    };
+  }, [debouncedSearchQuery, open, handleExpiredSession]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -117,7 +115,7 @@ export const SupplierSelector = ({
             disabled={disabled}
           >
             <span className="truncate flex-1 text-left">
-              {value ? selectedName : "Pilih Supplier..."}
+              {value ? selectedSupplier?.name ?? "Memuat supplier..." : "Pilih Supplier..."}
             </span>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -147,7 +145,7 @@ export const SupplierSelector = ({
                     value={String(item.id)}
                     onSelect={() => {
                       onSelect(item);
-                      setSelectedName(item.name);
+                      setSelectedSupplier(item);
                       setOpen(false);
                     }}
                     className="cursor-pointer"

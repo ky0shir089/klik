@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // cacheComponents: true,
   allowedDevOrigins: [
-    "192.168.22.15",
+    "192.168.22.11",
+    "192.168.5.131",
     "napkin-excess-overdrive.ngrok-free.dev",
     "immense-crab-lively.ngrok-free.app"
   ],
@@ -14,7 +15,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "http",
-        hostname: "192.168.22.15",
+        hostname: "192.168.22.11",
+      },
+      {
+        protocol: "http",
+        hostname: "192.168.5.131",
       },
       {
         protocol: "http",

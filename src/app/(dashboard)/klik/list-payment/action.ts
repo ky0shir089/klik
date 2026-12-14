@@ -4,13 +4,17 @@ import axiosInstance from "@/lib/axios";
 import { memoPaymentSchema, memoPaymentSchemaType } from "@/lib/formSchema";
 import { executeApiCall } from "@/lib/execute-api";
 import { revalidatePath } from "next/cache";
+import { parseAxiosError } from "@/lib/parseAxiosError";
 
 export async function sppStore(values: memoPaymentSchemaType) {
   const validation = memoPaymentSchema.safeParse(values);
 
-  if (!validation.success) return { success: false, message: "invalid form data" };
+  if (!validation.success)
+    return { success: false, message: "invalid form data" };
   return executeApiCall(async () => {
-    const data = await axiosInstance.post(`/klik/v1/spp`, values).then(r => r.data);
+    const data = await axiosInstance
+      .post(`/klik/v1/spp`, values)
+      .then((r) => r.data);
     revalidatePath("/klik/list-payment");
     return data;
   });
@@ -48,4 +52,14 @@ export async function sppAttachment(id: number) {
 
     return file;
   });
+}
+
+export async function sppSync(id: number) {
+  try {
+    const { data } = await axiosInstance.get(`/klik/v1/spp-sync/${id}`);
+    revalidatePath("/klik/list-payment");
+    return data;
+  } catch (error) {
+    return parseAxiosError(error);
+  }
 }

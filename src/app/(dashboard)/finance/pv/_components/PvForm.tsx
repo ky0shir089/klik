@@ -115,7 +115,8 @@ const PvForm = ({ bankAccounts, data, payment }: iAppProps) => {
 
         if (result.success) {
           form.reset();
-          toast.success(result.message);
+          toast.success(result.message, { id: "success" });
+          if (result.sync) toast.error(result.sync, { id: "sync-error" });
           router.push("/finance/list-pv");
         } else {
           toast.error(result.message);

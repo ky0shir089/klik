@@ -4,7 +4,13 @@ import SppHistoryTimeline from "./SppHistoryTimeline";
 import { useExpiredSessionRedirect } from "@/hooks/use-expired-session-redirect";
 import type { customerShowType } from "@/data/customer";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import { toast } from "sonner";
 import { syncStatus } from "../action";
 import SppDecisionActions from "./SppDecisionActions";
@@ -22,6 +28,14 @@ const SppForm = ({ data }: SppFormProps) => {
   const [reason, setReason] = useState("");
   const handleExpiredSession = useExpiredSessionRedirect();
   const units = useMemo(() => data?.units ?? [], [data?.units]);
+
+  useEffect(() => {
+    if (!data)
+      toast.error("Data Unit tidak ditemukan.", {
+        description: "Silakan unduh data lelang terlebih dahulu.",
+        id: "unit-data-not-found",
+      });
+  }, [data]);
   const selectionStorageKey = `spp-unit-selection:${data?.id ?? ""}`;
   const subscribeToSelection = useMemo(
     () => (onStoreChange: () => void) => {
